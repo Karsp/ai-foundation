@@ -1,0 +1,80 @@
+# Codex adapter: enforces part of AGENTS.md in Codex's own settings.
+# What each setting enforces, and how to check it: docs/agents/adapters/README.md
+# Codex reads this file only after you mark the project as trusted; /status
+# shows whether it applied. Written from Codex's documentation (November 2026)
+# and not yet tested with a real Codex session.
+
+# Ask before anything the sandbox doesn't allow. Never set "never".
+# Approving such a request runs that command outside the sandbox, with none of
+# the limits below: approve only commands you have read.
+approval_policy = "on-request"
+
+# The sandbox, as a permission profile (beta in Codex). Profiles replace
+# sandbox_mode: never add sandbox_mode here or in your user config.
+default_permissions = "project"
+
+[features]
+network_proxy = true
+
+# Read everything, write only the project, like Codex's own workspace mode.
+# Codex's docs say that mode keeps .git, .agents and .codex read-only; the
+# list below says so again for the files that can change what runs.
+[permissions.project]
+extends = ":workspace"
+
+# Never read secrets (AGENTS.md §5): the same files Claude Code denies.
+[permissions.project.filesystem]
+"~/.ssh" = "deny"
+"~/.aws" = "deny"
+"~/.config/gh" = "deny"
+"~/.gnupg" = "deny"
+
+[permissions.project.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.local" = "deny"
+"**/.env.*.local" = "deny"
+"**/.env.development" = "deny"
+"**/.env.production" = "deny"
+"**/.env.staging" = "deny"
+"**/.env.test" = "deny"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+# Agent rules, CI and the other agents' settings change only with approval
+# (AGENTS.md §5, §6): read-only, so Codex has to ask to change them.
+"AGENTS.md" = "read"
+"CLAUDE.md" = "read"
+".claude" = "read"
+".opencode" = "read"
+"opencode.json" = "read"
+".mcp.json" = "read"
+".github/workflows" = "read"
+".devcontainer" = "read"
+# Files that run code or change Codex's own rules and hooks: never writable,
+# or the agent could widen its own permissions.
+".codex" = "read"
+".agents" = "read"
+".git/hooks" = "read"
+".git/config" = "read"
+".vscode" = "read"
+".idea" = "read"
+
+# Commands reach only GitHub, npm and PyPI, as with Claude Code.
+# This covers commands, not Codex's own connection to its model.
+[permissions.project.network]
+enabled = true
+
+[permissions.project.network.domains]
+"github.com" = "allow"
+"api.github.com" = "allow"
+"*.githubusercontent.com" = "allow"
+"registry.npmjs.org" = "allow"
+"pypi.org" = "allow"
+"files.pythonhosted.org" = "allow"
+
+# Commands don't see variables whose names contain KEY, SECRET or TOKEN.
+[shell_environment_policy]
+inherit = "all"
+ignore_default_excludes = false
+
+# MCP servers only from the approved list (docs/security/mcp-policy.md),
+# added here as [mcp_servers.<name>] through a PR. None by default.

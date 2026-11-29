@@ -23,10 +23,10 @@ class ToolLogTest(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def run_hook(self, event, extra_env=None):
+    def run_hook(self, event, extra_env=None, args=()):
         env = {**os.environ, "AGENT_LOG_DIR": str(self.logs), **(extra_env or {})}
         stdin = event if isinstance(event, str) else json.dumps(event)
-        return subprocess.run([sys.executable, str(SCRIPT)], input=stdin, env=env,
+        return subprocess.run([sys.executable, str(SCRIPT), *args], input=stdin, env=env,
                               capture_output=True, text=True, timeout=10)
 
     def lines(self):
@@ -116,6 +116,19 @@ class ToolLogTest(unittest.TestCase):
         first, second = self.lines()
         self.assertEqual((first["agent"], first["filePath"]), ("opencode", "src/app.py"))
         self.assertEqual(second["subagent"], "reviewer")
+
+    def test_codex_agent_name_and_patch_file_names(self):
+        self.run_hook(self.bash("ls", turn_id="u1"), args=["--agent", "codex"])
+        patch = ("*** Begin Patch\n*** Update File: src/app.py\n@@\n-old\n+PATCH-CONTENT-MARKER\n"
+                 "*** Add File: notes.md\n+more\n*** Update File: a.txt\n*** Move to: b.txt\n*** End Patch")
+        self.run_hook({"hook_event_name": "PostToolUse", "tool_name": "apply_patch",
+                       "tool_input": {"command": patch}}, args=["--agent", "codex"])
+        shell, edit = self.lines()
+        self.assertEqual(shell["agent"], "codex")
+        self.assertEqual(shell["command"], "ls")
+        self.assertEqual(edit["agent"], "codex")
+        self.assertEqual(edit["files"], "src/app.py, notes.md, a.txt, b.txt")
+        self.assertNotIn("PATCH-CONTENT-MARKER", json.dumps(self.lines()))
 
     def test_long_commands_are_cut(self):
         self.run_hook(self.bash("echo " + "x" * 5000))

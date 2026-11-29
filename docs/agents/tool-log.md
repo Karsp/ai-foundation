@@ -1,6 +1,6 @@
 # Agent tool log
 
-Every tool call Claude Code or OpenCode makes in this repository is written to a local log: which command ran, which file was read or edited, which page was fetched, and when. It answers "what did the agent actually do during this task?" when you review its work ([threat model](../security/threat-model.md), ASI02 and ASI10).
+Every tool call Claude Code, OpenCode or Codex makes in this repository is written to a local log: which command ran, which file was read or edited, which page was fetched, and when. It answers "what did the agent actually do during this task?" when you review its work ([threat model](../security/threat-model.md), ASI02 and ASI10).
 
 ## What is logged
 
@@ -55,10 +55,10 @@ Each line is written by a separate process, so calls that run at the same time c
 
 ## How it works
 
-| | Claude Code | OpenCode |
-|---|---|---|
-| Hook | `PreToolUse`, `PostToolUse` and `PostToolUseFailure` hooks for every tool in [`.claude/settings.json`](../../.claude/settings.json) | The plugin [`.opencode/plugins/log-tool-use.js`](../../.opencode/plugins/log-tool-use.js), loaded automatically, on `tool.execute.before` and `tool.execute.after` |
-| Logger | [`.claude/hooks/log_tool_use.py`](../../.claude/hooks/log_tool_use.py) | The same script: the plugin passes each call to it, without the output |
+| | Claude Code | OpenCode | Codex |
+|---|---|---|---|
+| Hook | `PreToolUse`, `PostToolUse` and `PostToolUseFailure` hooks for every tool in [`.claude/settings.json`](../../.claude/settings.json) | The plugin [`.opencode/plugins/log-tool-use.js`](../../.opencode/plugins/log-tool-use.js), loaded automatically, on `tool.execute.before` and `tool.execute.after` | `PreToolUse` and `PostToolUse` hooks in [`.codex/hooks.json`](../../.codex/hooks.json), after you approve them in `/hooks` |
+| Logger | [`.claude/hooks/log_tool_use.py`](../../.claude/hooks/log_tool_use.py) | The same script: the plugin passes each call to it, without the output | The same script, with `--agent codex`. For `apply_patch` it logs the file names, not the patch; a patch passed to a shell command instead is logged like any command, cut at 1,000 characters |
 
 There is one logger, so the redaction rules exist once. It needs `python3` (WSL2's Ubuntu and the dev container have it), always exits 0 and prints nothing, so a logging problem never blocks or changes what the agent does. In WSL2 a sandboxed command can't replace it, which is what keeps that true. Its tests are in [`tests/test_log_tool_use.py`](../../tests/test_log_tool_use.py) and run with `make test`.
 
@@ -70,6 +70,7 @@ There is one logger, so the redaction rules exist once. It needs `python3` (WSL2
 - **OpenCode has no sandbox.** Run in WSL2, an OpenCode agent's shell commands (which ask first) could change the logger; run OpenCode in the dev container.
 - **In the dev container** the log is inside the container: it is lost when the container is rebuilt, and an agent there can change it, because the container is the boundary and Claude Code's sandbox is off ([ADR-0005](../decisions/ADR-0005-dev-container-is-the-boundary.md)). Copy it out with `docker cp` if you need to keep it.
 - **Redaction works by pattern.** A secret in an unusual form (a bare value with no name next to it, or one in a variable with an ordinary name) can still be logged. Agents never read secrets in the first place ([secrets](../security/secrets.md)), and the log stays on your machine.
+- **Codex's hooks are not yet tested** in a real session, and Codex has no failure event either.
 - **OpenCode has no failure event.** A failed OpenCode call can show as `ran`, or as `requested` only.
 - **What OpenCode runs is checked by calling the plugin directly**, not by a live session with a model (see below).
 

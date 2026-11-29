@@ -63,6 +63,7 @@
       "Edit(.claude/**)",
       "Edit(.opencode/**)",
       "Edit(opencode.json)",
+      "Edit(.codex/**)",
       "Edit(.mcp.json)",
       "Edit(.github/workflows/**)",
       "Edit(.devcontainer/**)"
@@ -122,7 +123,8 @@
     "filesystem": {
       "denyWrite": [
         "./.opencode",
-        "./opencode.json"
+        "./opencode.json",
+        "./.codex"
       ],
       "denyRead": [
         "~/.ssh",
