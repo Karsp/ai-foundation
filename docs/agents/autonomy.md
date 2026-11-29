@@ -349,6 +349,8 @@ The existence of a command in an agent's toolset does not authorize its use.
 
 When an operation is irreversible or potentially destructive, require the appropriate approval.
 
+Some tools detect that an AI agent is running them and refuse a destructive command unless a human confirms it, through an environment variable, a flag or a prompt. For example, Prisma refuses `prisma migrate reset` from an agent unless `PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION` is set. That switch is the owner's to set, never the agent's: an agent never sets, fakes or works around it, not even in tests or scripts. When a tool refuses, stop and ask the owner, or find a way that doesn't need the destructive command. In FinTrack the tests create a fresh database for each run instead of resetting one.
+
 ---
 
 # 15. External Services
