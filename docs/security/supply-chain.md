@@ -101,9 +101,11 @@ The [environment guide](../development/environment.md) and the dev container app
 
 ## Dependabot
 
-[`.github/dependabot.yml`](../../.github/dependabot.yml) checks once a week, groups updates into one PR per ecosystem, and waits 3 days (the 72-hour rule) before proposing a new version. This template only has GitHub Actions; projects uncomment the block for their package manager.
+[`.github/dependabot.yml`](../../.github/dependabot.yml) checks once a week, groups updates into one PR per ecosystem, and waits 3 days (the 72-hour rule) before proposing a new version. This template has blocks for GitHub Actions, the pre-commit hooks and the dev container image; projects uncomment the block for their package manager.
 
 Dependabot PRs are dependency changes: the owner reviews and merges them like any other PR. Security updates (for a known vulnerability) are not delayed by the cool-down.
+
+A major upgrade that needs code changes, or that the tools around it don't support yet, makes the whole grouped PR fail and blocks every other update in it. In the FinTrack pilot, TypeScript 7 (not yet supported by typescript-eslint) and the Node 26 types (the project runs Node 24) held back six safe updates. Give such a package an `ignore` rule for its major versions, with a comment saying why, and open an Issue for the upgrade itself; remove the rule in that Issue's PR. Minor and patch updates of the package keep coming. The types for your runtime (`@types/node`) should follow the runtime's major version, so the commented npm block ignores their majors already.
 
 ## If a dependency turns out to be malicious
 
