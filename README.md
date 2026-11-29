@@ -4,6 +4,27 @@ A reusable, model-agnostic foundation for building software with AI agents **saf
 
 > **Status:** v1.0 released on 20 Nov 2026 ([release notes](https://github.com/Karsp/ai-foundation/releases/tag/v1.0)), proven by building a real app with it. Next: the [v1.1 milestone](https://github.com/Karsp/ai-foundation/milestone/2), with the lessons from that pilot.
 
+## Why use it
+
+Coding agents are fast, but left alone they can run a malicious package, follow instructions hidden in a web page, leak a secret or merge a change nobody checked. Starting from an empty repository, you would have to add the rules and checks that prevent this yourself, and you'd find the gaps one incident at a time. This template ships them ready, and they're checked by tools, not just written down.
+
+### What you get on day one
+
+- Every change goes through an Issue and a pull request, and only the owner merges.
+- Agents run isolated, with a sandbox or container and limited network access, and every tool call is logged.
+- New dependencies wait 72 hours and need the owner's approval. A secret scan runs on every commit and in CI.
+- `make ci` runs locally exactly what CI runs, and read-only reviewer agents check a change before you do.
+
+The FinTrack pilot showed it working: the reviewers caught race conditions in its login code before the owner's review, and a new security advisory turned into its own small PR instead of a surprise.
+
+### What it costs
+
+- One-time setup per machine and per repository: GitHub settings, the sandbox (WSL2 on Windows) or the dev container, and `make setup`.
+- More steps per change: an Issue, a PR and your review, even for small things.
+- Some friction by design: new dependencies, CI changes and agent-rule changes all wait for you.
+
+It fits projects you'll keep and want agents to work on safely. For a throwaway script or a one-afternoon prototype, it's probably more than you need.
+
 ## How it fits together
 
 ![Four stacked layers: 1 Constitution, 2 Agent rules, 3 Security, 4 Enforcement, and below them an app created from the template](docs/architecture/layers.png)
