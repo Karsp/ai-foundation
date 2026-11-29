@@ -15,3 +15,4 @@ Rules:
 - One host per line, `#` for comments. No wildcards: the firewall refuses them.
 - Only specific API hosts. Never a whole cloud provider, CDN or storage service: anyone can host a server there, so it would let data out to anyone.
 - Every host is a way out for code and credentials (Rule of Two). Add or turn on a list only through a PR that says why.
+- A host a package downloads code from at runtime gets its own list, named after the package (FinTrack's `prisma` list holds `binaries.prisma.sh`), added in the PR that adds the package ([supply-chain checks](../../docs/security/supply-chain.md#checks-before-proposing-a-package)).
