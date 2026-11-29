@@ -62,7 +62,7 @@ On a **private repository without GitHub Advanced Security**, delete the Depende
 Then fill in the `Makefile`:
 
 1. **`setup`:** add the dependency install from the lockfile (`npm ci`, `uv sync --locked`).
-2. **`test`:** add your test command next to the template's own (`python3 -m unittest discover -s tests`, which tests the [tool log](../agents/tool-log.md)). Never make it pass by skipping tests.
+2. **`test`:** add your test command next to the template's own (`python3 -m unittest discover -s tests`, which tests the [tool log](../agents/tool-log.md)). Never make it pass by skipping tests. If the tests need a local service such as a database, CI can start it as a service container; in WSL2 an agent can't reach one from its sandbox ([environment guide](environment.md#8-check-it-works)).
 3. **`security`:** add your dependency audit after the secret scan, for example `npm audit --audit-level=moderate` or `uv run pip-audit` (a new tool needs the supply-chain checks first).
 4. **`lint`, `typecheck`, `build`:** add your linter, formatter and type checker as pre-commit hooks so they run on commit too, or as `make` targets that `ci` depends on.
 5. Keep the target names: agents and CI rely on them.
