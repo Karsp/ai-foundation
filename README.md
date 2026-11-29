@@ -38,8 +38,6 @@ Each project is created from the template and gets all four layers. FinTrack is 
 | Where secrets live, and a scan that blocks them before a commit | [`docs/security/secrets.md`](docs/security/secrets.md), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), [`.env.example`](.env.example) |
 | Standard commands (`make help`) and the checks CI runs on every PR, plus an example CI for apps | [`Makefile`](Makefile), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`docs/development/ci-template.md`](docs/development/ci-template.md) |
 
-Coming next (see Issues): a pilot project built from the template.
-
 ## Core rules in one minute
 
 1. **Issue first.** Every meaningful change starts as an Issue with acceptance criteria.
@@ -54,10 +52,11 @@ Coming next (see Issues): a pilot project built from the template.
 1. On GitHub, click **Use this template** and create the new repository (private to start).
 2. Apply the [GitHub setup checklist](docs/development/github-setup.md) and run its two checks: secret scanning and push protection, Dependabot, private vulnerability reporting, a rule that `main` needs a PR, squash merges with the PR title as message.
 3. Set up your machine (WSL2 on Windows, or Linux or macOS) or the dev container ([environment guide](docs/development/environment.md)), clone the repository there and run `make setup` to install the checks.
-4. Adapt CI to your stack from the [example workflow](docs/development/ci-template.md#adapting-ci-for-a-project), then mark its checks as required.
-5. Open a session with your agent and paste [`MASTER_PROMPT.md`](MASTER_PROMPT.md). Ask it to work through [`docs/PROJECT_ARCHITECTURE_GUIDE.md`](docs/PROJECT_ARCHITECTURE_GUIDE.md) and record the answers as ADRs in a PR.
-6. Review `docs/agents/autonomy.md` §19 and change it only through an ADR.
-7. Let the agent write the first Issues, then work them one PR at a time.
+4. Go through the [list of template files](docs/development/new-project.md) and decide which to keep, adapt or remove.
+5. Adapt CI to your stack from the [example workflow](docs/development/ci-template.md#adapting-ci-for-a-project), then mark its checks as required.
+6. Open a session with your agent and paste [`MASTER_PROMPT.md`](MASTER_PROMPT.md). Ask it to work through [`docs/PROJECT_ARCHITECTURE_GUIDE.md`](docs/PROJECT_ARCHITECTURE_GUIDE.md) and record the answers as ADRs in a PR.
+7. Review `docs/agents/autonomy.md` §19 and change it only through an ADR.
+8. Let the agent write the first Issues, then work them one PR at a time.
 
 ## Repository map
 
@@ -67,7 +66,7 @@ docs/
   agents/           agent contract, autonomy policy, adapters, skills catalog
   architecture/     system architecture (filled per project)
   decisions/        ADRs
-  development/      contributor docs (environment, CI, GitHub setup, labels)
+  development/      contributor docs (environment, CI, GitHub setup, labels, files to adapt)
   security/         threat model, secrets, supply-chain and MCP policies
 scripts/            repository checks (Markdown links, skills and subagents)
 .claude/            Claude Code permissions and sandbox, skills, subagents

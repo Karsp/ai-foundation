@@ -34,6 +34,20 @@ One branch ruleset on the default branch, enforcement **Active**, no bypass acto
 - [ ] Actions permissions: tick **Require actions to be pinned to a full-length commit SHA**
 - [ ] Fork pull request workflows: **require approval for all outside collaborators** (public repos)
 
+### Labels
+
+A repository created from the template gets GitHub's default labels only, not this template's. Without them Dependabot can't label its PRs and comments on each one. Create them once from a clone (`--force` updates a label that already exists):
+
+```bash
+gh label create chore        --color cfd3d7 --description "Repository maintenance" --force
+gh label create dependencies --color 0366d6 --description "Dependency or Action update; needs owner approval" --force
+gh label create security     --color b60205 --description "Security-relevant change" --force
+gh label create governance   --color 5319e7 --description "Changes agent rules or autonomy" --force
+gh label create needs-owner  --color e99695 --description "Only the repository owner can do this" --force
+```
+
+- [ ] The labels in [labels.md](labels.md) exist (the `phase-*` labels belong to this template's own roadmap; a project makes its own if it wants them)
+
 ### Projects
 
 - [ ] Board with Backlog / Ready / In progress / Review / Done ([labels and board](labels.md)), linked to the repo

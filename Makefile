@@ -12,6 +12,7 @@ help: ## List the commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-10s %s\n", $$1, $$2}'
 
 setup: ## Install the Git hooks and build them (once per clone)
+	@command -v $(PRE_COMMIT) >/dev/null 2>&1 || { echo "pre-commit is not installed: see step 4 of docs/development/environment.md, then run make setup again"; exit 1; }
 	$(PRE_COMMIT) install --install-hooks
 
 lint: ## All checks on every file: style, syntax, links, workflows
