@@ -57,6 +57,8 @@ These keep a pull request, or a compromised Action, from reaching your secrets o
 | **Dependency review** | Fails a pull request that adds a dependency with a known vulnerability (moderate or worse) | Dependency graph on. Free on public repositories; private ones need GitHub Advanced Security |
 | **CodeQL** | Static analysis for security bugs, results in the Security tab. Also runs weekly | Free on public repositories; private ones need GitHub Advanced Security |
 
+On a **private repository without GitHub Advanced Security**, delete the Dependency review and CodeQL jobs after copying: they fail on every pull request there. FinTrack left them out for this reason (its ADR-0013). The dependency audit in `make security` (step 3 below) still catches known vulnerabilities; what you lose is CodeQL's static analysis. A public repository keeps both for free.
+
 Then fill in the `Makefile`:
 
 1. **`setup`:** add the dependency install from the lockfile (`npm ci`, `uv sync --locked`).
