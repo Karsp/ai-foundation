@@ -3,7 +3,7 @@
 
 Claude Code runs this as a hook (.claude/settings.json) with the event as JSON
 on stdin. OpenCode's plugin (.opencode/plugins/log-tool-use.js) sends the same
-shape. Logged: time, agent, session, subagent, event, tool, and what the tool
+shape, and so do Codex's hooks (.codex/hooks.json), which pass `--agent codex`. Logged: time, agent, session, subagent, event, tool, and what the tool
 was pointed at (a command, a path, a URL). Never logged: tool output, file
 contents, the prompt or the environment. Values that look like secrets are
 replaced with [REDACTED].
@@ -76,6 +76,9 @@ REDACTIONS = [
 ]
 
 
+# Codex's apply_patch: the patch text is file contents, so only the file names are logged
+PATCH_FILE = re.compile(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$", re.M)
+
 HEREDOC = re.compile(r"<<-?\s*['\"]?\w+")
 
 
@@ -99,6 +102,9 @@ def target(tool: str, tool_input: dict) -> dict:
     name = tool.lower()
     if name.startswith("mcp__"):
         return {}  # MCP arguments can carry any data: log the tool name only
+    if name == "apply_patch":
+        files = PATCH_FILE.findall(str(tool_input.get("command", "")))
+        return {"files": redact(", ".join(f.strip() for f in files))} if files else {}
     result = {}
     for field in TARGET_FIELDS.get(name, []):
         value = tool_input.get(field)
@@ -134,6 +140,14 @@ def prune(directory: Path) -> None:
             old.unlink()
 
 
+def agent_name(event: dict) -> str:
+    """`--agent NAME` on the command line, else the event's own field, else Claude Code."""
+    args = sys.argv[1:]
+    if "--agent" in args and args.index("--agent") + 1 < len(args):
+        return args[args.index("--agent") + 1]
+    return event.get("agent", "claude-code")
+
+
 def main() -> None:
     event = json.load(sys.stdin)
     kind = EVENTS.get(event.get("hook_event_name", ""))
@@ -144,7 +158,7 @@ def main() -> None:
     now = datetime.now(timezone.utc)
     line = {
         "time": now.isoformat(timespec="seconds"),
-        "agent": event.get("agent", "claude-code"),
+        "agent": agent_name(event),
         "session": event.get("session_id", ""),
         "subagent": event.get("agent_type", ""),
         "event": kind,

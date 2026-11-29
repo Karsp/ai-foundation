@@ -19,7 +19,7 @@ Never put a secret in: committed files, `.env.example`, Issues, PRs, commit mess
 
 - `.env.example` is committed. It lists the variable **names** the project needs, with empty or obviously fake values.
 - `.env` (and `.env.local`, `.env.production` and so on) holds real values, stays on your machine and is ignored by Git (`.gitignore` blocks `.env` and `.env.*`, except `.env.example`).
-- Agents cannot read `.env` files: Claude Code and OpenCode deny it in their settings ([adapters](../agents/adapters/README.md)). If an agent needs to know which variables exist, it reads `.env.example`.
+- Agents cannot read `.env` files: Claude Code and OpenCode deny it in their settings, and the Codex settings do too once their checks have been run (the Codex adapter is not yet tested) ([adapters](../agents/adapters/README.md)). If an agent needs to know which variables exist, it reads `.env.example`.
 - Name the example file exactly `.env.example`; other names are not covered by these rules.
 
 ## Agents and credentials

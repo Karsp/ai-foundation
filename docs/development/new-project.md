@@ -10,7 +10,7 @@ A repository created from this template starts with every file in it. Most of th
 
 | File | Action | Notes |
 |---|---|---|
-| `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.gga` | Keep | Agent entry points and adapters |
+| `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.codex/`, `.gga` | Keep | Agent entry points and adapters |
 | `docs/agents/` | Keep | Contract, autonomy, handoff, skills. Change autonomy only through an ADR (`autonomy.md` §19) |
 | `docs/agents/tool-log.md`, `.claude/hooks/`, `.opencode/plugins/`, `tests/test_log_tool_use.py` | Keep, adapt if needed | If the app has its own secret names (cookies, tokens), add them to the hook's redaction and a test case, as FinTrack did for `ft_access` and `ft_refresh` |
 | `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.opencode/agents/` | Keep | Permissions, sandbox, reviewers and skills |

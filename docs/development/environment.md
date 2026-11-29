@@ -7,9 +7,12 @@ Agents run shell commands with your permissions. A prompt injection or a malicio
 | Use it for | Daily work on a Windows machine | Daily work on Linux or a Mac | A throwaway, identical environment; agents other than Claude Code |
 | What isolates the agent | Claude Code's sandbox: commands can write only in the project and reach only GitHub, npm and PyPI | The same sandbox | The container: it sees only the project folder, and a firewall lets out only GitHub, npm, PyPI and the model providers you turn on |
 | Covers OpenCode | No (OpenCode has no sandbox) | No | Yes: set its version in `devcontainer.json` |
+| Covers Codex | With its own sandbox, not yet tested ([adapter](../agents/adapters/README.md)) | The same | Not set up: its firewall doesn't allow OpenAI's hosts |
 | Setup | Once per machine ([Option A](#option-a-wsl2)) | Once per machine ([Option C](#option-c-linux-or-macos)) | Docker Desktop (or Docker Engine) and VS Code, then one click per project ([Option B](#option-b-dev-container)) |
 
 Both use the settings in [`.claude/settings.json`](../../.claude/settings.json) and the secret scan in [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml).
+
+To use Codex in WSL2, Linux or macOS, install it at an exact version at least 72 hours old (`npm install -g @openai/codex@<version>`), start it in the project and trust the folder when it asks, so it applies the settings in [`.codex/`](../../.codex/config.toml). Then run the Codex checks in the [adapters guide](../agents/adapters/README.md#checking-the-adapters).
 
 ## Option A: WSL2
 
