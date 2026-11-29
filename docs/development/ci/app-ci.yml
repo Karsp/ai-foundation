@@ -47,6 +47,26 @@ jobs:
       - name: Run the checks
         run: make ci
 
+  # The 72-hour rule (docs/security/supply-chain.md): fails a pull request
+  # whose package-lock.json or uv.lock adds a version published less than 72
+  # hours ago. Dependabot's pull requests are skipped: its cool-down already
+  # waits 3 days, and its security updates must not wait.
+  dependency-age:
+    name: Dependency age
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the base branch, to compare lockfiles with
+          persist-credentials: false
+
+      - name: Check that added versions are at least 72 hours old
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/check_dependency_age.py --base "origin/$BASE_REF"
+
   # Blocks a pull request that adds a dependency with a known vulnerability.
   # CHANGE: on a private repository without GitHub Advanced Security this job
   # fails on every pull request; delete it there (make security's dependency

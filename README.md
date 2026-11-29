@@ -89,7 +89,7 @@ docs/
   decisions/        ADRs
   development/      contributor docs (environment, CI, GitHub setup, labels, files to adapt)
   security/         threat model, secrets, supply-chain and MCP policies
-scripts/            repository checks (Markdown links, skills and subagents)
+scripts/            repository checks (Markdown links, skills and subagents, dependency age)
 .claude/            Claude Code permissions and sandbox, skills, subagents
 .devcontainer/      dev container: pinned image, egress firewall
 .opencode/          OpenCode subagents
