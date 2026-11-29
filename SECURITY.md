@@ -39,7 +39,7 @@ Out of scope: vulnerabilities in projects created from this template (report the
 | Latest `v1.x` release (once tagged) | Yes |
 | Anything older | No: update to the latest template |
 
-Projects created from the template do not receive fixes automatically. Each release note says which files changed so projects can copy the fix.
+Projects created from the template do not receive fixes automatically. Each release note says which files changed and whether projects must act, and projects take them with the [update path](docs/development/updating-from-template.md).
 
 ## If a secret is exposed
 

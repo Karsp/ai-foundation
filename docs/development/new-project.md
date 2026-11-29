@@ -46,7 +46,8 @@ A repository created from this template starts with every file in it. Most of th
 | `.github/workflows/devcontainer.yml` | Keep | Builds the dev container and tests its firewall |
 | `.github/dependabot.yml` | Adapt | Uncomment the block for the project's package manager |
 | `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md` | Keep | |
-| `.pre-commit-config.yaml`, `.markdownlint-cli2.yaml`, `scripts/` | Keep | Checks on every commit and in CI |
+| `.pre-commit-config.yaml`, `.markdownlint-cli2.yaml`, `scripts/` | Keep | Checks on every commit and in CI, and the template update script |
+| `.template-version` | Adapt | Set `version` to the template version the project started from ([updating from the template](updating-from-template.md)) |
 | `.gitignore` | Adapt | Add the stack's build output and generated files |
 | `.devcontainer/` | Adapt | Add the stack's tools to the `Dockerfile`, and a firewall list for each host the project needs. Turn off the provider lists you don't use. Changes widen or narrow the boundary, so they go through a PR |
 | `docs/development/environment.md` | Adapt | Add what the project needs beyond the template's setup (a database, a runtime version) |

@@ -57,6 +57,7 @@ Each project is created from the template and gets all four layers. FinTrack is 
 | Approved MCP servers and how to add one | [`docs/security/mcp-policy.md`](docs/security/mcp-policy.md), [`.mcp.json`](.mcp.json) |
 | Where agents run: setup for WSL2, Linux and macOS, and a dev container with an egress firewall | [`docs/development/environment.md`](docs/development/environment.md), [`.devcontainer/`](.devcontainer/) |
 | Where secrets live, and a scan that blocks them before a commit | [`docs/security/secrets.md`](docs/security/secrets.md), [`.pre-commit-config.yaml`](.pre-commit-config.yaml), [`.env.example`](.env.example) |
+| Bringing later template changes into a project | [`docs/development/updating-from-template.md`](docs/development/updating-from-template.md), [`.template-version`](.template-version) |
 | Standard commands (`make help`) and the checks CI runs on every PR, plus an example CI for apps | [`Makefile`](Makefile), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`docs/development/ci-template.md`](docs/development/ci-template.md) |
 
 ## Core rules in one minute
@@ -73,7 +74,7 @@ Each project is created from the template and gets all four layers. FinTrack is 
 1. On GitHub, click **Use this template** and create the new repository (private to start).
 2. Apply the [GitHub setup checklist](docs/development/github-setup.md) and run its two checks: secret scanning and push protection, Dependabot, private vulnerability reporting, a rule that `main` needs a PR, squash merges with the PR title as message.
 3. Set up your machine (WSL2 on Windows, or Linux or macOS) or the dev container ([environment guide](docs/development/environment.md)), clone the repository there and run `make setup` to install the checks.
-4. Go through the [list of template files](docs/development/new-project.md) and decide which to keep, adapt or remove.
+4. Go through the [list of template files](docs/development/new-project.md) and decide which to keep, adapt or remove. Set `version` in `.template-version` to the template version you started from, so later [updates](docs/development/updating-from-template.md) work.
 5. Adapt CI to your stack from the [example workflow](docs/development/ci-template.md#adapting-ci-for-a-project), then mark its checks as required.
 6. Open a session with your agent and paste [`MASTER_PROMPT.md`](MASTER_PROMPT.md). Ask it to work through [`docs/PROJECT_ARCHITECTURE_GUIDE.md`](docs/PROJECT_ARCHITECTURE_GUIDE.md) and record the answers as ADRs in a PR.
 7. Review `docs/agents/autonomy.md` §19 and change it only through an ADR.
@@ -87,9 +88,9 @@ docs/
   agents/           agent contract, autonomy policy, adapters, skills catalog
   architecture/     system architecture (filled per project)
   decisions/        ADRs
-  development/      contributor docs (environment, CI, GitHub setup, labels, files to adapt)
+  development/      contributor docs (environment, CI, GitHub setup, labels, files to adapt, updating)
   security/         threat model, secrets, supply-chain and MCP policies
-scripts/            repository checks (Markdown links, skills and subagents)
+scripts/            repository checks (Markdown links, skills and subagents) and the template update
 .claude/            Claude Code permissions and sandbox, skills, subagents
 .devcontainer/      dev container: pinned image, egress firewall
 .opencode/          OpenCode subagents
@@ -97,6 +98,7 @@ scripts/            repository checks (Markdown links, skills and subagents)
 .markdownlint-cli2.yaml  Markdown style rules
 .mcp.json           MCP servers (empty; see the MCP policy)
 .pre-commit-config.yaml  checks on every commit and in CI (secrets, syntax, links)
+.template-version   which template version a project is at
 AGENTS.md           entry point for every agent
 CLAUDE.md           Claude Code adapter (imports AGENTS.md)
 Makefile            standard commands (make help)
