@@ -110,6 +110,17 @@ Dependabot PRs are dependency changes: the owner reviews and merges them like an
 
 A major upgrade that needs code changes, or that the tools around it don't support yet, makes the whole grouped PR fail and blocks every other update in it. In the FinTrack pilot, TypeScript 7 (not yet supported by typescript-eslint) and the Node 26 types (the project runs Node 24) held back six safe updates. Give such a package an `ignore` rule for its major versions, with a comment saying why, and open an Issue for the upgrade itself; remove the rule in that Issue's PR. Minor and patch updates of the package keep coming. The types for your runtime (`@types/node`) should follow the runtime's major version, so the commented npm block ignores their majors already.
 
+## If a new advisory turns `main` red
+
+A vulnerability published today can make `make security` fail on `main` with no code change, and then every open PR fails too. In the FinTrack pilot, an advisory for `effect`, which Prisma's CLI pins through `@prisma/config`, did exactly that. Handle it as its own small change:
+
+1. **Open an Issue** naming the advisory, the affected package and the path to it (`npm explain <pkg>`).
+2. **Fix it in its own PR:** upgrade the package that pulls it in, or, if no fixed release exists yet, pin the fixed version with an override (`overrides` in `package.json`, a constraint in Python). Run the package checks on the new version as for any dependency.
+3. **Merge it first.** A PR that was blocked may carry the same change so its CI can run; once the fix is on `main`, merge `main` into it and the duplicate drops out.
+4. **Remove the override** when the upstream package ships a fixed dependency. Keep a follow-up Issue open for that.
+
+Never lower the audit level, ignore the advisory or skip `make security` to get green. An advisory for a development-only package below the level CI fails on is noted in the Issue and fixed the same way when a fix exists.
+
 ## If a dependency turns out to be malicious
 
 Treat it as a secret exposure: follow [`SECURITY.md`](../../SECURITY.md#if-a-secret-is-exposed). Assume every credential the machine or CI could reach is exposed, revoke and rotate them, remove the package, and check agent and editor settings (for example `~/.claude/`, `.vscode/`) for planted files.
