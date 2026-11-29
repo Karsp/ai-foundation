@@ -57,10 +57,12 @@ These keep a pull request, or a compromised Action, from reaching your secrets o
 | **Dependency review** | Fails a pull request that adds a dependency with a known vulnerability (moderate or worse) | Dependency graph on. Free on public repositories; private ones need GitHub Advanced Security |
 | **CodeQL** | Static analysis for security bugs, results in the Security tab. Also runs weekly | Free on public repositories; private ones need GitHub Advanced Security |
 
+On a **private repository without GitHub Advanced Security**, delete the Dependency review and CodeQL jobs after copying: they fail on every pull request there. FinTrack left them out for this reason (its ADR-0013). The dependency audit in `make security` (step 3 below) still catches known vulnerabilities; what you lose is CodeQL's static analysis. A public repository keeps both for free.
+
 Then fill in the `Makefile`:
 
 1. **`setup`:** add the dependency install from the lockfile (`npm ci`, `uv sync --locked`).
-2. **`test`:** add your test command next to the template's own (`python3 -m unittest discover -s tests`, which tests the [tool log](../agents/tool-log.md)). Never make it pass by skipping tests.
+2. **`test`:** add your test command next to the template's own (`python3 -m unittest discover -s tests`, which tests the [tool log](../agents/tool-log.md)). Never make it pass by skipping tests. If the tests need a local service such as a database, CI can start it as a service container; in WSL2 an agent can't reach one from its sandbox ([environment guide](environment.md#8-check-it-works)).
 3. **`security`:** add your dependency audit after the secret scan, for example `npm audit --audit-level=moderate` or `uv run pip-audit` (a new tool needs the supply-chain checks first).
 4. **`lint`, `typecheck`, `build`:** add your linter, formatter and type checker as pre-commit hooks so they run on commit too, or as `make` targets that `ci` depends on.
 5. Keep the target names: agents and CI rely on them.
