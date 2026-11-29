@@ -527,7 +527,7 @@ Do not introduce technologies, abstractions, agents, services, or automation wit
 
 Before implementing product functionality, establish the project's engineering foundation.
 
-If the project was created from the ai-foundation template, start with `docs/development/new-project.md`: it lists which template files to keep, adapt or remove.
+If the project was created from the ai-foundation template, start with the guided setup (`docs/setup/README.md`, the `setup-project` skill), or with `docs/development/new-project.md`, which lists which template files to keep, adapt or remove.
 
 Determine and implement, as appropriate:
 

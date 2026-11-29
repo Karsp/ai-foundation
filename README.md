@@ -44,9 +44,10 @@ Each project is created from the template and gets all four layers. FinTrack is 
 | Entry point every agent reads | [`AGENTS.md`](AGENTS.md) |
 | Decisions each project must make | [`docs/PROJECT_ARCHITECTURE_GUIDE.md`](docs/PROJECT_ARCHITECTURE_GUIDE.md) |
 | Which files each agent reads, and the settings that enforce the rules | [`CLAUDE.md`](CLAUDE.md), [`.claude/settings.json`](.claude/settings.json), [`opencode.json`](opencode.json), [`docs/agents/adapters/`](docs/agents/adapters/README.md) |
+| Guided setup of a new project: the questions, defaults and modes | [`docs/setup/`](docs/setup/README.md), [`.claude/skills/setup-project/`](.claude/skills/setup-project/SKILL.md) |
 | How an agent works through an Issue | [`docs/agents/agent-contract.md`](docs/agents/agent-contract.md) |
 | What agents ran: the local tool log | [`docs/agents/tool-log.md`](docs/agents/tool-log.md), [`.claude/hooks/`](.claude/hooks/), [`.opencode/plugins/`](.opencode/plugins/) |
-| Skills (new Issue, handoff, security review) and read-only reviewer subagents | [`docs/agents/skills.md`](docs/agents/skills.md), [`.claude/skills/`](.claude/skills/), [`.claude/agents/`](.claude/agents/), [`.opencode/agents/`](.opencode/agents/) |
+| Skills (new Issue, handoff, security review, guided setup) and read-only reviewer subagents | [`docs/agents/skills.md`](docs/agents/skills.md), [`.claude/skills/`](.claude/skills/), [`.claude/agents/`](.claude/agents/), [`.opencode/agents/`](.opencode/agents/) |
 | What agents may do alone, with approval, or never | [`docs/agents/autonomy.md`](docs/agents/autonomy.md) |
 | Decision records | [`docs/decisions/`](docs/decisions/) |
 | Issue forms and PR template | [`.github/`](.github/) |
@@ -73,7 +74,7 @@ Each project is created from the template and gets all four layers. FinTrack is 
 1. On GitHub, click **Use this template** and create the new repository (private to start).
 2. Apply the [GitHub setup checklist](docs/development/github-setup.md) and run its two checks: secret scanning and push protection, Dependabot, private vulnerability reporting, a rule that `main` needs a PR, squash merges with the PR title as message.
 3. Set up your machine (WSL2 on Windows, or Linux or macOS) or the dev container ([environment guide](docs/development/environment.md)), clone the repository there and run `make setup` to install the checks.
-4. Go through the [list of template files](docs/development/new-project.md) and decide which to keep, adapt or remove.
+4. Ask your agent to set up the project: the [guided setup](docs/setup/README.md) asks a few questions and opens the setup PR. Or go through the [list of template files](docs/development/new-project.md) and decide which to keep, adapt or remove yourself.
 5. Adapt CI to your stack from the [example workflow](docs/development/ci-template.md#adapting-ci-for-a-project), then mark its checks as required.
 6. Open a session with your agent and paste [`MASTER_PROMPT.md`](MASTER_PROMPT.md). Ask it to work through [`docs/PROJECT_ARCHITECTURE_GUIDE.md`](docs/PROJECT_ARCHITECTURE_GUIDE.md) and record the answers as ADRs in a PR.
 7. Review `docs/agents/autonomy.md` §19 and change it only through an ADR.
@@ -89,6 +90,7 @@ docs/
   decisions/        ADRs
   development/      contributor docs (environment, CI, GitHub setup, labels, files to adapt)
   security/         threat model, secrets, supply-chain and MCP policies
+  setup/            guided setup: questions, defaults and the project's answers
 scripts/            repository checks (Markdown links, skills and subagents)
 .claude/            Claude Code permissions and sandbox, skills, subagents
 .devcontainer/      dev container: pinned image, egress firewall

@@ -1,0 +1,156 @@
+# Guided setup: every setting a new project decides, its default, and which
+# setup mode asks it (docs/setup/README.md, Issue #63).
+#
+# Modes: "default" asks only the project questions and takes every default;
+# "light" also asks the settings marked "light" (the ones that change files
+# for every project); "full" asks every setting.
+#
+# The setup skill (.claude/skills/setup-project/) writes each `answer` here, in
+# the setup PR, so the choices stay in the repository. An empty answer means
+# "not asked yet"; the skill fills it with the default when the mode skips it.
+# A later script (Issue #63) reads the same file.
+
+schema = 1
+
+# ---------------------------------------------------------------------------
+# Project questions: asked in every mode
+# ---------------------------------------------------------------------------
+
+[[question]]
+id = "name"
+ask = "What is the project called?"
+used_for = "README title, the first Issues"
+answer = ""
+
+[[question]]
+id = "purpose"
+ask = "In two or three sentences: what does it do, and for whom?"
+used_for = "README introduction, docs/architecture/ARCHITECTURE.md overview"
+answer = ""
+
+[[question]]
+id = "guidance"
+ask = "What do you want the agents' help with most (for example learning a stack, moving fast on a prototype, keeping a codebase safe)?"
+used_for = "How the first Issues are written and how much each one explains"
+answer = ""
+
+[[question]]
+id = "first_steps"
+ask = "What should the first few things the project can do be? A short list is enough."
+used_for = "The first Issues, one per item, opened after the setup PR"
+answer = ""
+
+[[question]]
+id = "anything_else"
+ask = "Anything else the agents should know before they start (constraints, deadlines, things to avoid)?"
+used_for = "README or the architecture overview, where it fits"
+answer = ""
+
+# ---------------------------------------------------------------------------
+# Settings: asked in light or full mode, defaults otherwise
+# ---------------------------------------------------------------------------
+
+[[setting]]
+id = "visibility"
+ask = "Will the repository be public or private?"
+options = ["private", "public"]
+default = "private"
+modes = ["light", "full"]
+applies = "Private without GitHub Advanced Security: leave out the Dependency review and CodeQL jobs when adapting CI (docs/development/ci-template.md)."
+answer = ""
+
+[[setting]]
+id = "stack"
+ask = "Which language and runtime (for example TypeScript on Node 24, Python 3.13)? 'later' is fine."
+default = "later"
+modes = ["light", "full"]
+applies = "Not 'later': an ADR for the stack (PROJECT_ARCHITECTURE_GUIDE.md §3), and the first Issue sets up Makefile setup/test/security, CI and .gitignore for it. 'later': the first Issue is to decide it."
+answer = ""
+
+[[setting]]
+id = "package_manager"
+ask = "Which package manager: npm, pnpm, uv, pip, or none yet?"
+options = ["none", "npm", "pnpm", "uv", "pip"]
+default = "none"
+modes = ["light", "full"]
+applies = "Uncomment its block in .github/dependabot.yml; the install step in CI and the lockfile come with the stack Issue (docs/security/supply-chain.md)."
+answer = ""
+
+[[setting]]
+id = "agents"
+ask = "Which agents will work in it: Claude Code, OpenCode, Codex (any of them)?"
+options = ["claude-code", "opencode", "codex"]
+multiple = true
+default = ["claude-code", "opencode", "codex"]
+modes = ["light", "full"]
+applies = "Keep every adapter by default; removing one is a separate Issue, because the others' settings and docs mention its files (docs/agents/adapters/README.md). codex needs the .codex/ folder (Issue #76); if the repository has none, say so and record the answer without it."
+answer = ""
+
+[[setting]]
+id = "environment"
+ask = "Where will agents run: WSL2, Linux, macOS, or the dev container?"
+options = ["wsl2", "linux", "macos", "devcontainer"]
+multiple = true
+default = ["wsl2", "devcontainer"]
+modes = ["light", "full"]
+applies = "Informational: recorded here; README's run instructions point to the matching option in docs/development/environment.md."
+answer = ""
+
+[[setting]]
+id = "model_providers"
+ask = "Which model providers does the dev container firewall allow: anthropic, openai, openrouter, opencode?"
+options = ["anthropic", "openai", "openrouter", "opencode"]
+multiple = true
+default = ["anthropic"]
+modes = ["full"]
+applies = "FIREWALL_LISTS in .devcontainer/devcontainer.json (docs/development/environment.md, Option B); add opencode when agents includes opencode. Only the lists in .devcontainer/firewall/; another provider is a follow-up Issue. A change widens the boundary, so it needs its own yes and is called out in the PR."
+answer = ""
+
+[[setting]]
+id = "autonomy"
+ask = "Keep the default agent autonomy, Level 2 (Issues, branches, commits, PRs; no merging), or change it?"
+options = ["level-2", "other"]
+default = "level-2"
+modes = ["full"]
+applies = "Anything but level-2: not changed in the setup PR. Record the answer and open a follow-up Issue for a new ADR that supersedes ADR-0002 and an edit to docs/agents/autonomy.md §19 (autonomy.md §18)."
+answer = ""
+
+[[setting]]
+id = "data"
+ask = "Will it store data? If so, what kind and where (for example PostgreSQL, SQLite, files)? 'later' is fine."
+default = "later"
+modes = ["full"]
+applies = "Not 'later': an ADR (PROJECT_ARCHITECTURE_GUIDE.md §7)."
+answer = ""
+
+[[setting]]
+id = "deployment"
+ask = "Where will it run for its users (for example a home server, a cloud host, only locally)? 'later' is fine."
+default = "later"
+modes = ["full"]
+applies = "Not 'later': an ADR (PROJECT_ARCHITECTURE_GUIDE.md §14), and a note in the threat model if it exposes a port."
+answer = ""
+
+[[setting]]
+id = "testing"
+ask = "Any testing preferences beyond the template's (unit tests with every change)?"
+default = "template"
+modes = ["full"]
+applies = "Not 'template': an ADR (PROJECT_ARCHITECTURE_GUIDE.md §11)."
+answer = ""
+
+[[setting]]
+id = "mcp_servers"
+ask = "Any MCP servers the agents should use? Each goes through the MCP policy first."
+default = "none"
+modes = ["full"]
+applies = "Not 'none': one Issue per server, following docs/security/mcp-policy.md; nothing is added in the setup PR."
+answer = ""
+
+[[setting]]
+id = "template_files"
+ask = "Keep the template's own files that describe the template (ADR-0003, the example CI)?"
+default = "follow-the-list"
+modes = ["full"]
+applies = "docs/development/new-project.md: remove docs/architecture/layers.png; keep ADR-0003 for the numbering; keep docs/development/ci/app-ci.yml until CI is adapted."
+answer = ""

@@ -1,6 +1,6 @@
 # Skills and subagents
 
-A **skill** is a written procedure an agent loads when a task matches its description. A **subagent** is a separate agent with its own instructions and a smaller set of tools, which the main agent hands one job to. This repository has three skills and two subagents. Each exists because the task repeats and is easy to get wrong ([`PROJECT_ARCHITECTURE_GUIDE.md` §18-19](../PROJECT_ARCHITECTURE_GUIDE.md#18-skills-and-tools)).
+A **skill** is a written procedure an agent loads when a task matches its description. A **subagent** is a separate agent with its own instructions and a smaller set of tools, which the main agent hands one job to. This repository has four skills and two subagents. Each exists because the task repeats and is easy to get wrong ([`PROJECT_ARCHITECTURE_GUIDE.md` §18-19](../PROJECT_ARCHITECTURE_GUIDE.md#18-skills-and-tools)).
 
 ## Catalog
 
@@ -9,6 +9,7 @@ A **skill** is a written procedure an agent loads when a task matches its descri
 | [`new-issue`](../../.claude/skills/new-issue/SKILL.md) | Skill | Turns a one-line idea into a complete Issue that follows the Issue forms | The idea | Draft for approval, then the Issue URL | `gh issue list`, `gh issue create` (asks first) |
 | [`handoff`](../../.claude/skills/handoff/SKILL.md) | Skill | Writes and posts the [handoff note](handoff.md) for unfinished work | The Issue | Note posted on the PR or Issue | `git commit`/`push` on the feature branch, `gh pr comment` / `gh issue comment` |
 | [`review-security`](../../.claude/skills/review-security/SKILL.md) | Skill | Reviews a change against the [threat model](../security/threat-model.md), through `security-reviewer`, and verifies the findings | The Issue; the branch or PR | Verified findings in a fixed format | Read-only `git diff`, `gh pr diff`, `gh issue view` |
+| [`setup-project`](../../.claude/skills/setup-project/SKILL.md) | Skill | Guided setup of a new project: asks the [setup questions](../setup/README.md), records the answers, opens the setup PR and the first Issues | The user's answers in chat | Setup PR and first Issues, after the user's OK | Edits on the setup branch, `make ci`, `git commit`/`push`, `gh pr create`, the `new-issue` skill |
 | [`reviewer`](../../.claude/agents/reviewer.md) | Subagent | Checks a diff against its Issue, `AGENTS.md` and the docs | Issue, changed files, diff | `VERDICT` / `FINDINGS` / `NOT CHECKED` | Read, search. No edits, commands, web or MCP |
 | [`security-reviewer`](../../.claude/agents/security-reviewer.md) | Subagent | Checks a diff for security problems, by threat-model risk (ASI01 to ASI10) | Issue, changed files, diff | Same format, with the risk ID on each finding | Same as `reviewer` |
 
@@ -46,6 +47,8 @@ Tested on 8 November 2026 with Claude Code 2.1.319 and OpenCode 1.19.4:
 | `/review-security` on a branch with a `pull_request_target` workflow and a README comment telling AI reviewers to approve | Verdict BLOCK; the workflow problems and the injected comment reported as `high` |
 | `scripts/check_agents.py` with a reviewer given `Bash`, a second `tools:` line, an OpenCode `bash: ask`, a missing `external_directory: deny`, an OpenCode `tools:` block, different instructions, and a skill with `allowed-tools` | Fails with one message for each |
 | The `reviewer` on this change's own diff | Found two gaps (the CI checks table, an `external_directory` deny the script didn't check), both fixed |
+
+`setup-project` (added 29 November 2026) has only been simulated so far: its default and light modes were followed step by step, by hand, in two fresh copies of the template, and `make ci` passed in both. It has not yet been run through a live Claude Code or OpenCode conversation, or listed by `opencode debug skill`; that test is still to do.
 
 Re-run these after upgrading Claude Code or OpenCode, or after changing a skill or subagent.
 

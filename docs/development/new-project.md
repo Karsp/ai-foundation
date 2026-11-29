@@ -1,6 +1,6 @@
 # Starting a project: which template files to keep, adapt or remove
 
-A repository created from this template starts with every file in it. Most of them are the rules and checks the project keeps; some must be filled in for the stack; a few only make sense in the template itself. Go through this list once, in the PR that sets the project up, and say in the PR what you removed.
+A repository created from this template starts with every file in it. The [guided setup](../setup/README.md) works through this list for you; this page is the reference it follows. Most of them are the rules and checks the project keeps; some must be filled in for the stack; a few only make sense in the template itself. Go through this list once, in the PR that sets the project up, and say in the PR what you removed.
 
 - **Keep:** use as is. Change later only through a PR, like any rule.
 - **Adapt:** fill in or extend for the project's stack and decisions.
@@ -16,6 +16,7 @@ A repository created from this template starts with every file in it. Most of th
 | `.claude/settings.json`, `.claude/agents/`, `.claude/skills/`, `.opencode/agents/` | Keep | Permissions, sandbox, reviewers and skills |
 | `.mcp.json` | Keep | Empty until a server passes the [MCP policy](../security/mcp-policy.md) |
 | `MASTER_PROMPT.md`, `docs/PROJECT_ARCHITECTURE_GUIDE.md` | Keep | Used to make the project's first decisions |
+| `docs/setup/` | Keep | The [guided setup](../setup/README.md) records the project's answers in `decisions.toml` |
 
 ## Decisions and architecture
 
