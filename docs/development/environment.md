@@ -1,13 +1,13 @@
 # Development Environment
 
-Agents run shell commands with your permissions. A prompt injection or a malicious package can turn that into code running on your machine (OWASP ASI05). So agents never run directly on Windows: they run in **WSL2** or in the **dev container** ([ADR-0004](../decisions/ADR-0004-agents-run-in-isolated-environment.md)).
+Agents run shell commands with your permissions. A prompt injection or a malicious package can turn that into code running on your machine (OWASP ASI05). So agents always run isolated: under Claude Code's sandbox, which works on **Linux**, **macOS** and **WSL2**, or inside the **dev container**. The sandbox doesn't run on native Windows, so on Windows agents run in WSL2 or the dev container, never directly ([ADR-0004](../decisions/ADR-0004-agents-run-in-isolated-environment.md)).
 
-| | WSL2 | Dev container |
-|---|---|---|
-| Use it for | Daily work on a Windows machine | A throwaway, identical environment; agents other than Claude Code |
-| What isolates the agent | Claude Code's sandbox: commands can write only in the project and reach only GitHub, npm and PyPI | The container: it sees only the project folder, and a firewall lets out only GitHub, npm, PyPI and the model providers you turn on |
-| Covers OpenCode | No (OpenCode has no sandbox) | Yes: set its version in `devcontainer.json` |
-| Setup | Once per machine | Docker Desktop and VS Code, then one click per project |
+| | WSL2 (Windows) | Linux or macOS | Dev container (any OS with Docker) |
+|---|---|---|---|
+| Use it for | Daily work on a Windows machine | Daily work on Linux or a Mac | A throwaway, identical environment; agents other than Claude Code |
+| What isolates the agent | Claude Code's sandbox: commands can write only in the project and reach only GitHub, npm and PyPI | The same sandbox | The container: it sees only the project folder, and a firewall lets out only GitHub, npm, PyPI and the model providers you turn on |
+| Covers OpenCode | No (OpenCode has no sandbox) | No | Yes: set its version in `devcontainer.json` |
+| Setup | Once per machine ([Option A](#option-a-wsl2)) | Once per machine ([Option C](#option-c-linux-or-macos)) | Docker Desktop (or Docker Engine) and VS Code, then one click per project ([Option B](#option-b-dev-container)) |
 
 Both use the settings in [`.claude/settings.json`](../../.claude/settings.json) and the secret scan in [`.pre-commit-config.yaml`](../../.pre-commit-config.yaml).
 
@@ -149,7 +149,7 @@ Four things you may see, all expected:
 - **`could not lock config file .git/config`.** Commands inside the sandbox can't change `.git/config` or `.git/hooks`, so for example deleting a branch leaves its config entry behind. Run those from your own terminal.
 - **`unable to unlink old` or `Read-only file system` during `git checkout` or `git merge`.** Commands inside the sandbox can't write `.claude/` settings, skills, agents and hooks, `.opencode/` or `opencode.json`, so switching to a branch that changes them fails. Run that command from your own terminal.
 - **Extra untracked entries in `git status`** (`.bashrc`, `.gitconfig`, `.idea`, `.gitmodules` and similar) while Claude Code is running. They are empty placeholders the sandbox uses to stop anything from creating those files, and they disappear afterwards. Never commit them; `.gitignore` already hides the shell and Git config ones.
-- **`Connection refused` from a test that needs a local service**, such as a database on `127.0.0.1`. The sandbox gives Claude's commands no network path to services on your machine, so tests like these can't run from Claude Code in WSL2. Run them from your own terminal (start the service there too, for example with `docker compose`), or let the agent work in the dev container, where the service can run inside the container. FinTrack's database tests work this way.
+- **`Connection refused` from a test that needs a local service**, such as a database on `127.0.0.1`. The sandbox gives Claude's commands no network path to services on your machine, so tests like these can't run from Claude Code in WSL2 (not yet checked on Linux or macOS, which use the same kind of sandbox). Run them from your own terminal (start the service there too, for example with `docker compose`), or let the agent work in the dev container, where the service can run inside the container. FinTrack's database tests work this way.
 
 ## Option B: Dev container
 
@@ -205,6 +205,24 @@ Agents and firewall lists are set in `build.args` in [`devcontainer.json`](../..
 - **The project folder is shared.** An agent can change any file in it, including Git hooks. Review diffs before you commit from the host.
 - **Docker Desktop runs with your Windows rights.** Keep it updated, and never mount the Docker socket into the container.
 
+## Option C: Linux or macOS
+
+Claude Code's sandbox runs natively here, so there is no WSL2 layer and no Windows drive to keep out. Follow Option A from step 3, with these differences.
+
+### Linux
+
+- **Step 3:** install the same tools with your distribution's package manager (on Ubuntu or Debian, the same `apt install` line). `bubblewrap`, `socat` and `ripgrep` are what the sandbox runs on; check the AppArmor setting the same way on Ubuntu.
+- **Step 5:** leave out the two `/mnt` rules, which exist only to keep the Windows drives out of reach. Add `Read` and `Edit` deny rules for any folder you don't want agents to see, the same way.
+- **Steps 4, 6, 7 and 8:** as written. In step 8, the `/mnt/c` check doesn't apply.
+
+### macOS
+
+- **Step 3:** install Git, `gh`, `make`, Node.js 20 or newer and `pipx`, for example with Homebrew (`make` and Git also come with the Xcode command line tools, `xcode-select --install`). The sandbox uses macOS's built-in Seatbelt, so `bubblewrap` and `socat` aren't needed, and there is no AppArmor step. Run `/sandbox` in Claude Code to see whether anything is missing.
+- **Step 5:** leave out the two `/mnt` rules. Add `Read` and `Edit` deny rules for folders agents shouldn't see, such as `~/Documents`, the same way.
+- **Steps 4, 6, 7 and 8:** as written. Keep repositories in your home folder, for example `~/code`. In step 8, the `/mnt/c` check doesn't apply, and the wording of the expected errors may differ.
+
+See Claude Code's [sandboxing guide](https://code.claude.com/docs/en/sandboxing) for the details of each platform.
+
 ## Which one to use
 
-Use WSL2 every day. Use the dev container when you want a clean environment, when you run an agent that has no sandbox of its own, or before letting an agent work with fewer permission prompts.
+Use WSL2 (on Windows) or Option C (on Linux or macOS) every day. Use the dev container when you want a clean environment, when you run an agent that has no sandbox of its own, or before letting an agent work with fewer permission prompts.

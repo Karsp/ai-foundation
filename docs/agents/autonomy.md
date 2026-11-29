@@ -449,7 +449,7 @@ External service actions: DENY (read-only lookups needed for the Issue are allow
 
 "REQUIRE APPROVAL" means the owner says yes for that specific action, in the Issue, the PR or the conversation. Approval for one action does not carry over to the next.
 
-Agents always run in an isolated environment (WSL2 or a dev container), never directly on a native Windows host. See [ADR-0004](../decisions/ADR-0004-agents-run-in-isolated-environment.md).
+Agents always run in an isolated environment: under Claude Code's sandbox on Linux, macOS or WSL2, or inside a dev container. Never directly on a native Windows host, where the sandbox doesn't run. See [ADR-0004](../decisions/ADR-0004-agents-run-in-isolated-environment.md).
 
 ---
 
