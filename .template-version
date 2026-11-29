@@ -1,0 +1,10 @@
+# Which template this project came from, and which template version it is at.
+# scripts/update_from_template.py reads it and updates `version` when you
+# bring in template changes (docs/development/updating-from-template.md).
+source = "https://github.com/Karsp/ai-foundation"
+version = "v1.0"
+
+# Files this project owns, as glob patterns, on top of the script's own list
+# (README.md, docs/architecture/, docs/decisions/README.md). Template changes
+# to them are listed for you to read, never applied.
+project_owned = []
