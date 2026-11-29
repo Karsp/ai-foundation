@@ -16,7 +16,7 @@ Closes #
 
 ## Security
 
-<!-- Secrets, untrusted input, new or upgraded dependencies, permission or autonomy changes. Write "None" if none. -->
+<!-- Secrets, untrusted input, new or upgraded dependencies (with the supply-chain report, runtime downloads included), permission or autonomy changes. Write "None" if none. -->
 
 ## AI assistance
 

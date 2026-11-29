@@ -12,6 +12,8 @@
 | `dependencies` | Dependency or GitHub Action update (Dependabot uses it); needs owner approval |
 | `enhancement`, `bug`, `documentation` | GitHub defaults, used by the Issue forms |
 
+New repositories don't get these labels from the template; the [GitHub setup](github-setup.md#labels) creates them.
+
 ## Board
 
 One GitHub Project board with the columns **Backlog → Ready → In progress → Review → Done**.
