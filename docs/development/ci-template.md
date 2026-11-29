@@ -49,11 +49,12 @@ These keep a pull request, or a compromised Action, from reaching your secrets o
 
 ## Adapting CI for a project
 
-[`ci/app-ci.yml`](ci/app-ci.yml) is an example workflow for an application. Copy it over `.github/workflows/ci.yml` and change the lines marked `CHANGE`. It has three jobs:
+[`ci/app-ci.yml`](ci/app-ci.yml) is an example workflow for an application. Copy it over `.github/workflows/ci.yml` and change the lines marked `CHANGE`. It has four jobs:
 
 | Job | What it does | Needs |
 |---|---|---|
 | **Checks** | `make ci` after setting up your language and installing dependencies from the lockfile | Your test and audit commands in the `Makefile` |
+| **Dependency age** | Fails a pull request whose `package-lock.json` or `uv.lock` adds a version published less than 72 hours ago ([supply-chain policy](../security/supply-chain.md)). Skips Dependabot's pull requests, which already wait 3 days. pnpm, Yarn and pip lockfiles aren't read yet | Nothing: [`scripts/check_dependency_age.py`](../../scripts/check_dependency_age.py) uses only Python's standard library and the npm and PyPI registries |
 | **Dependency review** | Fails a pull request that adds a dependency with a known vulnerability (moderate or worse) | Dependency graph on. Free on public repositories; private ones need GitHub Advanced Security |
 | **CodeQL** | Static analysis for security bugs, results in the Security tab. Also runs weekly | Free on public repositories; private ones need GitHub Advanced Security |
 

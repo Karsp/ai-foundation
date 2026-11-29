@@ -25,7 +25,7 @@ Run these for the exact name and version you intend to propose. If a check fails
 |---|---|---|---|
 | **Exists** under this exact name | The registry returns it, and the name is not one letter away from a popular package | `npm view <pkg> name` | `pip index versions <pkg>` |
 | **Age** of the package | First published at least 90 days ago | `npm view <pkg> time.created` | `https://pypi.org/pypi/<pkg>/json` → earliest file in `releases` |
-| **Age** of the version | Published at least 72 hours ago | `npm view <pkg> time --json` | `https://pypi.org/pypi/<pkg>/<version>/json` → `upload_time` |
+| **Age** of the version | Published at least 72 hours ago. In app projects CI checks this too ([Dependency age](../development/ci-template.md#adapting-ci-for-a-project)) | `npm view <pkg> time --json` | `https://pypi.org/pypi/<pkg>/<version>/json` → `upload_time` |
 | **Usage** | At least 1,000 downloads a week, or a stated reason | `https://api.npmjs.org/downloads/point/last-week/<pkg>` | `https://pypistats.org/api/packages/<pkg>/recent` |
 | **Maintainers** | Known maintainers, no recent ownership change | `npm view <pkg> maintainers` | `info.author`, `info.maintainer` in the JSON |
 | **Source repository** | Linked, public, active, and its releases match the registry versions | `npm view <pkg> repository.url` | `info.project_urls` |
